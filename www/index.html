@@ -11,7 +11,7 @@
 :root{--bg:#f4f6f9;--card:#fff;--text:#1e293b;--muted:#64748b;--primary:#2563eb;--border:#e2e8f0;--soft:#f1f5f9}
 body.dark{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--primary:#3b82f6;--border:#334155;--soft:#0f172a}
 *{box-sizing:border-box;margin:0;padding:0}
-body,button,input,textarea{font-family:system-ui,'Noto Sans Bengali',sans-serif}
+body,button,input,textarea,select{font-family:system-ui,'Noto Sans Bengali',sans-serif}
 .katex{font-size:1.05em}
 body{background:var(--bg);color:var(--text);padding:14px}
 .wrap{max-width:600px;margin:0 auto}
@@ -19,7 +19,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 h1{font-size:1.35rem;color:var(--primary)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
 .label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
-input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
 textarea{min-height:90px}
 button{background:var(--soft);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 13px;font-size:.95rem;font-weight:600}
 .main{background:var(--primary);color:#fff;width:100%;margin-top:8px;padding:13px}
@@ -32,12 +32,19 @@ img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}
 .me{background:var(--primary);color:#fff;margin-left:30px}
 .note{font-size:.8rem;color:var(--muted);margin-top:6px}
 .item{padding:10px 0;border-bottom:1px solid var(--border);color:var(--primary);font-weight:600}
+.book{display:block;text-align:center;margin-top:10px;color:var(--primary);font-weight:600}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><h1>🧮 গণিত গুরু</h1><button onclick="theme()">🌙 মোড</button></header>
+
+<div class="card">
+  <span class="label">🎓 শ্রেণি</span>
+  <select id="cls"><option value="">যেকোনো শ্রেণি</option></select>
+  <a class="book" href="https://nctb.gov.bd/" target="_blank">📚 বোর্ড বই (NCTB)</a>
+</div>
 
 <div class="card">
   <span class="label">🔑 Gemini API Key</span>
@@ -118,6 +125,8 @@ const HELP=`তুমি ধৈর্যশীল গণিত শিক্ষ�
 async function gemini(system,contents){
   const key=$('key').value.trim();
   if(!key)throw new Error('প্রথমে API Key বসান।');
+  const cls=$('cls').value;
+  if(cls)system+='\nশিক্ষার্থী '+cls+' শ্রেণির। এই শ্রেণির বইয়ের নিয়ম ও সূত্রেই করবে।';
   for(let i=0;;i++){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -138,10 +147,19 @@ function add(parent,cls,text){
   return d;
 }
 
+// হোম ও সমাধান পেজ বদলানো
+function page(solved){
+  document.querySelectorAll('.wrap>.card').forEach(c=>{
+    c.hidden=(c.id==='result'||c.id==='helper')?!solved:solved;
+  });
+  $('back').hidden=!solved;
+  scrollTo(0,0);
+}
+
 function showSolution(q,a){
   question=q;solution=a;chat=[];
   $('out').textContent='';$('msgs').textContent='';$('ask').value='';
-  $('result').hidden=$('helper').hidden=$('tip').hidden=false;
+  page(true);
   a.split('\n').filter(l=>l.trim()).forEach(l=>{
     add($('out'),'line',l).onclick=()=>{
       $('ask').value=l;
@@ -149,7 +167,6 @@ function showSolution(q,a){
       $('helper').scrollIntoView({behavior:'smooth'});
     };
   });
-  $('result').scrollIntoView({behavior:'smooth'});
 }
 
 async function solve(){
@@ -162,7 +179,7 @@ async function solve(){
     const a=await gemini(SOLVE,[{role:'user',parts}]);
     const q=text||'📷 ছবির অংক';
     save('math_guru_history',JSON.stringify([{q,a},...getHistory()].slice(0,20)));
-    showSolution(q,a);renderHistory();
+    renderHistory();showSolution(q,a);
   }catch(e){alert('সমস্যা হয়েছে: '+e.message)}
   $('solveBtn').disabled=false;$('solveBtn').textContent='✨ সমাধান করুন';
 }
@@ -211,21 +228,23 @@ function theme(){save('math_guru_theme',document.body.classList.toggle('dark')?'
   b.onclick=()=>{const t=$('q');t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.focus()};
   $('symbols').appendChild(b);
 });
+
+// শ্রেণির তালিকা
+['১ম','২য়','৩য়','৪র্থ','৫ম','৬ষ্ঠ','৭ম','৮ম','৯ম-১০ম','১১শ-১২শ'].forEach(c=>$('cls').add(new Option(c+' শ্রেণি',c)));
+$('cls').value=localStorage.getItem('math_guru_class')||'';
+$('cls').onchange=()=>save('math_guru_class',$('cls').value);
+
+// হোম বোতাম ও ব্যাক বাটন
+const back=document.createElement('button');
+back.id='back';back.textContent='← হোম';back.style.marginBottom='10px';back.hidden=true;
+back.onclick=()=>page(false);
+$('result').before(back);
+window.Capacitor?.Plugins?.App?.addListener('backButton',()=>back.hidden?window.Capacitor.Plugins.App.exitApp():page(false));
+
 $('cam').onchange=$('gal').onchange=pick;
 $('key').value=localStorage.getItem('math_guru_api_key')||'';
 if(localStorage.getItem('math_guru_theme')==='dark')document.body.classList.add('dark');
 renderHistory();
-
-// হোম বোতাম ও ব্যাক বাটন
-const homeCards=[...document.querySelectorAll('.wrap>.card')].filter(c=>c.id!=='result'&&c.id!=='helper');
-const back=document.createElement('button');
-back.textContent='← হোম';back.style.marginBottom='10px';back.hidden=true;
-$('result').before(back);
-function goHome(){$('result').hidden=$('helper').hidden=back.hidden=true;homeCards.forEach(c=>c.hidden=false);scrollTo(0,0)}
-back.onclick=goHome;
-const openSolution=showSolution;
-showSolution=(q,a)=>{homeCards.forEach(c=>c.hidden=true);back.hidden=false;openSolution(q,a);scrollTo(0,0)};
-window.Capacitor?.Plugins?.App?.addListener('backButton',()=>back.hidden?window.Capacitor.Plugins.App.exitApp():goHome());
 </script>
 </body>
 </html>
