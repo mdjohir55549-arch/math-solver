@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--text:#1e293b;--muted:#64748b;--primary:#2563eb;--border:#e2e8f0;--soft:#f1f5f9}
 body.dark{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--primary:#3b82f6;--border:#334155;--soft:#0f172a}
@@ -34,6 +35,7 @@ img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}
 .item{padding:10px 0;border-bottom:1px solid var(--border);color:var(--primary);font-weight:600}
 .book{display:block;text-align:center;margin-top:10px;color:var(--primary);font-weight:600}
 [hidden]{display:none}
+#pageView{width:100%;margin-top:10px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -64,6 +66,22 @@ img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}
   <img id="preview" alt="অংকের ছবি" hidden>
   <button id="rm" onclick="clearImage()" hidden>✕ ছবি বাদ দিন</button>
   <button class="main" id="solveBtn" onclick="solve()">✨ সমাধান করুন</button>
+</div>
+
+<div class="card">
+  <span class="label">📖 বই থেকে সমাধান (PDF)</span>
+  <input type="file" id="pdf" accept="application/pdf">
+  <div id="reader" hidden>
+    <div class="row two">
+      <button onclick="showPage(pageNo-1)">◀ আগে</button>
+      <input type="number" id="pageNo" min="1" style="width:90px" onchange="showPage(+this.value)">
+      <button onclick="showPage(pageNo+1)">পরে ▶</button>
+    </div>
+    <div class="note" id="pageInfo"></div>
+    <canvas id="pageView"></canvas>
+    <input id="which" placeholder="কোন অংক? যেমন: ৫ নম্বর" style="margin-top:8px">
+    <button class="main" id="bookBtn" onclick="solveBook()">✨ এই পাতার অংক সমাধান করুন</button>
+  </div>
 </div>
 
 <div class="card" id="result" hidden>
@@ -169,19 +187,54 @@ function showSolution(q,a){
   });
 }
 
-async function solve(){
-  const text=$('q').value.trim();
-  if(!text&&!image)return alert('অংক লিখুন অথবা ছবি দিন।');
-  const parts=[{text:text||'ছবির অংকটি সমাধান করো।'}];
-  if(image)parts.push({inline_data:{mime_type:'image/jpeg',data:image}});
-  $('solveBtn').disabled=true;$('solveBtn').textContent='⏳ সমাধান হচ্ছে...';
+async function run(parts,q,btn){
+  const label=btn.textContent;
+  btn.disabled=true;btn.textContent='⏳ সমাধান হচ্ছে...';
   try{
     const a=await gemini(SOLVE,[{role:'user',parts}]);
-    const q=text||'📷 ছবির অংক';
     save('math_guru_history',JSON.stringify([{q,a},...getHistory()].slice(0,20)));
     renderHistory();showSolution(q,a);
   }catch(e){alert('সমস্যা হয়েছে: '+e.message)}
-  $('solveBtn').disabled=false;$('solveBtn').textContent='✨ সমাধান করুন';
+  btn.disabled=false;btn.textContent=label;
+}
+const imagePart=data=>({inline_data:{mime_type:'image/jpeg',data}});
+
+function solve(){
+  const text=$('q').value.trim();
+  if(!text&&!image)return alert('অংক লিখুন অথবা ছবি দিন।');
+  const parts=[{text:text||'ছবির অংকটি সমাধান করো।'}];
+  if(image)parts.push(imagePart(image));
+  run(parts,text||'📷 ছবির অংক',$('solveBtn'));
+}
+
+// PDF বই
+let book=null,pageNo=1,drawing=false;
+$('pdf').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    book=await pdfjsLib.getDocument({url:URL.createObjectURL(file),isEvalSupported:false}).promise;
+    $('reader').hidden=false;showPage(1);
+  }catch(err){alert('বইটি খোলা গেল না: '+err.message)}
+};
+async function showPage(n){
+  if(!book||drawing||!(n>=1&&n<=book.numPages))return;
+  drawing=true;
+  try{
+    const pg=await book.getPage(n);
+    const view=pg.getViewport({scale:1400/pg.getViewport({scale:1}).width});
+    const c=$('pageView');c.width=view.width;c.height=view.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:view}).promise;
+    pageNo=n;$('pageNo').value=n;$('pageInfo').textContent='PDF পাতা '+n+' / '+book.numPages;
+  }catch(err){alert('পাতাটি দেখানো গেল না: '+err.message)}
+  drawing=false;
+}
+function solveBook(){
+  if(drawing)return;
+  const w=$('which').value.trim();
+  const ask=w?'এই পাতার শুধু এই অংকটি সমাধান করো: '+w:'এই পাতার অনুশীলনের অংকগুলো সমাধান করো।';
+  const data=$('pageView').toDataURL('image/jpeg',.85).split(',')[1];
+  run([{text:ask},imagePart(data)],'📖 পাতা '+pageNo+' '+w,$('bookBtn'));
 }
 
 async function ask(text){
