@@ -1,164 +1,212 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>অংক সমাধান</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="katex/katex.min.css">
-<script src="katex/katex.min.js"></script>
-<script src="katex/contrib/auto-render.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গণিত গুরু</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--text:#172033;--navy:#14285a;--head:#14285a;--line:#c5cce0;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1326;--card:#182142;--text:#e8ecf8;--head:#c3d0ff;--line:#3a4775}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 'Hind Siliguri',sans-serif;padding:16px 16px 90px}
-h1{color:var(--head);margin:4px 0 12px;font-size:28px}
-section{display:none;flex-direction:column;gap:12px}
-section.on{display:flex}
-button,input,textarea,.pick{font:inherit;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:12px}
-input,textarea{width:100%}
-.pick{text-align:center;display:block;font-weight:600}
-.main{background:var(--navy);color:#fff}
-.big{padding:48px 12px;font-size:20px}
-.go{background:#ffc83d;color:#14285a;font-weight:700}
-.card{background:var(--card);border-radius:16px;padding:12px 16px;white-space:pre-wrap;overflow-x:auto}
-.ans{background:#d9f3e3;color:#0d4a2a}
-.me{background:var(--navy);color:#fff;margin-left:40px}
-.small{font-size:14px;padding:6px 14px;float:right;white-space:normal}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:8px;gap:8px}
-nav button{flex:1;border:0}
-#preview{max-width:100%;border-radius:14px}
+:root{--bg:#f4f6f9;--card:#fff;--text:#1e293b;--muted:#64748b;--primary:#2563eb;--border:#e2e8f0;--soft:#f1f5f9}
+body.dark{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--primary:#3b82f6;--border:#334155;--soft:#0f172a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif}
+body{background:var(--bg);color:var(--text);padding:14px}
+.wrap{max-width:600px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:1.35rem;color:var(--primary)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+.label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+textarea{min-height:90px}
+button{background:var(--soft);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 13px;font-size:.95rem;font-weight:600}
+.main{background:var(--primary);color:#fff;width:100%;margin-top:8px;padding:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.row.two button{flex:1}
+img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}
+.line{padding:5px 4px;line-height:1.8;white-space:pre-wrap;overflow-x:auto;border-radius:6px}
+.line:active{background:var(--soft)}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);margin-bottom:8px;white-space:pre-wrap;line-height:1.7;overflow-x:auto}
+.me{background:var(--primary);color:#fff;margin-left:30px}
+.note{font-size:.8rem;color:var(--muted);margin-top:6px}
+.item{padding:10px 0;border-bottom:1px solid var(--border);color:var(--primary);font-weight:600}
+[hidden]{display:none}
 </style>
 </head>
 <body>
-<section id="home">
-  <h1>অংক সমাধান</h1>
-  <label class="pick main big">ছবি তুলুন<input type="file" accept="image/*" capture="environment" hidden></label>
-  <label class="pick">গ্যালারি থেকে নিন<input type="file" accept="image/*" hidden></label>
-  <img id="preview" alt="বাছাই করা ছবি" hidden>
-  <textarea id="q" rows="3" placeholder="অথবা অংকটি লিখুন"></textarea>
-  <button class="go" id="solve">সমাধান করুন</button>
-  <div id="status" role="status"></div>
-</section>
-<section id="solution"><h1>সমাধান</h1><div id="out"></div></section>
-<section id="chat">
-  <h1>অ্যাসিস্ট্যান্ট</h1><div id="msgs"></div>
-  <input id="ask" placeholder="প্রশ্ন লিখুন"><button class="go" id="send">পাঠান</button>
-</section>
-<section id="history"><h1>আগের সমাধান</h1><div id="list"></div></section>
-<section id="settings">
-  <h1>সেটিংস</h1>
-  <label>আপনার API key<input id="key" type="password"></label>
-  <label>মডেলের নাম<input id="model"></label>
-  <button class="main" id="save">সংরক্ষণ করুন</button>
-</section>
-<nav><button data-go="home">হোম</button><button data-go="history">আগের সমাধান</button><button data-go="settings">সেটিংস</button></nav>
+<div class="wrap">
+<header><h1>🧮 গণিত গুরু</h1><button onclick="theme()">🌙 মোড</button></header>
+
+<div class="card">
+  <span class="label">🔑 Gemini API Key</span>
+  <input type="password" id="key" placeholder="আপনার API Key দিন" onchange="save('math_guru_api_key',this.value.trim())">
+</div>
+
+<div class="card">
+  <span class="label">✏️ অংক লিখুন অথবা ছবি তুলুন</span>
+  <textarea id="q" placeholder="অংকটি লিখুন"></textarea>
+  <div class="row" id="symbols"></div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="gal" accept="image/*" hidden>
+  <div class="row two">
+    <button onclick="$('cam').click()">📷 ছবি তুলুন</button>
+    <button onclick="$('gal').click()">🖼️ গ্যালারি</button>
+  </div>
+  <img id="preview" alt="অংকের ছবি" hidden>
+  <button id="rm" onclick="clearImage()" hidden>✕ ছবি বাদ দিন</button>
+  <button class="main" id="solveBtn" onclick="solve()">✨ সমাধান করুন</button>
+</div>
+
+<div class="card" id="result" hidden>
+  <span class="label">✅ সমাধান</span>
+  <div id="out"></div>
+  <div class="note" id="tip">কোনো লাইনে চাপ দিলে সেটা কপি হবে এবং নিচের ঘরে বসবে।</div>
+</div>
+
+<div class="card" id="helper" hidden>
+  <span class="label">🤖 অ্যাসিস্ট্যান্ট</span>
+  <div id="msgs"></div>
+  <textarea id="ask" placeholder="যে লাইন বোঝেননি সেটা এখানে দিন"></textarea>
+  <button class="main" id="askBtn" onclick="askLine()">বুঝিয়ে দিন</button>
+  <button class="main" onclick="askAll()">পুরো অংকটা বুঝিয়ে দিন</button>
+</div>
+
+<div class="card">
+  <span class="label">📜 আগের সমাধান</span>
+  <div id="history"></div>
+  <div class="row"><button onclick="clearHistory()">ইতিহাস মুছুন</button></div>
+</div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
-let image=null,current=null,chat=[];
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const show=id=>{location.hash=id};
-function route(){
-  const id=location.hash.slice(1)||'home';
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
-  if(id==='history')drawHistory();
-  scrollTo(0,0);
+const MODEL='gemini-3.5-flash-lite';
+let image=null,solution='',question='',chat=[];
+const save=(k,v)=>localStorage.setItem(k,v);
+const getHistory=()=>JSON.parse(localStorage.getItem('math_guru_history')||'[]');
+
+const SOLVE=`তুমি বাংলাদেশের গণিত গাইড বই। শুধু সমাধানটি লেখো, বইয়ে যেভাবে ছাপা থাকে ঠিক সেভাবে, লাইন বাই লাইন।
+নিয়ম:
+- কোনো ভূমিকা, ব্যাখ্যা, পরামর্শ বা markdown চিহ্ন লিখবে না।
+- প্রথম লাইন "সমাধান:" এবং শেষ লাইন "উত্তর: ..."।
+- প্রতিটি ধাপ আলাদা লাইনে। প্রয়োজনে "দেওয়া আছে", "মনে করি", "বা,", "∴" এবং ছোট বন্ধনী-টীকা যেমন [যোজন-বিয়োজন করে] ব্যবহার করবে।
+- ঐকিক নিয়মে বইয়ের মতো ” চিহ্ন ব্যবহার করবে।
+- ভগ্নাংশ, ঘাত ও মূল $...$ এর মধ্যে LaTeX এ লিখবে।
+- বাংলা অংকে বাংলা সংখ্যা ব্যবহার করবে।
+- ছবিতে একাধিক অংক থাকলে এবং কোনটি চাওয়া হয়েছে বলা না থাকলে সবগুলো করবে। ছবি অস্পষ্ট হলে আন্দাজ না করে আবার ছবি চাইবে।`;
+const HELP=`তুমি ধৈর্যশীল গণিত শিক্ষক। সহজ বাংলায় বিস্তারিত বুঝিয়ে দাও: কী করা হলো, কেন করা হলো, কোন সূত্র। গণিত $...$ এ লেখো, markdown চিহ্ন ব্যবহার করবে না। সমাধানে ভুল থাকলে স্বীকার করে শুদ্ধ করে দাও।`;
+
+async function gemini(system,contents){
+  const key=$('key').value.trim();
+  if(!key)throw new Error('প্রথমে API Key বসান।');
+  for(let i=0;;i++){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents})
+    });
+    if((r.status===503||r.status===500)&&i<2){await new Promise(w=>setTimeout(w,1500));continue}
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||r.status);
+    const t=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+    if(!t)throw new Error('কোনো উত্তর পাওয়া যায়নি। আবার চেষ্টা করুন।');
+    return t.replace(/\*\*/g,'');
+  }
 }
-addEventListener('hashchange',route);
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 
 function add(parent,cls,text){
   const d=document.createElement('div');d.className=cls;d.textContent=text;parent.appendChild(d);
-  if(window.renderMathInElement)renderMathInElement(d,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  if(window.renderMathInElement)renderMathInElement(d,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:'ignore'});
   return d;
 }
 
-document.querySelectorAll('input[type=file]').forEach(f=>f.onchange=()=>{
-  const file=f.files[0];if(!file)return;
+function showSolution(q,a){
+  question=q;solution=a;chat=[];
+  $('out').textContent='';$('msgs').textContent='';$('ask').value='';
+  $('result').hidden=$('helper').hidden=$('tip').hidden=false;
+  a.split('\n').filter(l=>l.trim()).forEach(l=>{
+    add($('out'),'line',l).onclick=()=>{
+      $('ask').value=l;
+      navigator.clipboard?.writeText(l).catch(()=>{});
+      $('helper').scrollIntoView({behavior:'smooth'});
+    };
+  });
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+
+async function solve(){
+  const text=$('q').value.trim();
+  if(!text&&!image)return alert('অংক লিখুন অথবা ছবি দিন।');
+  const parts=[{text:text||'ছবির অংকটি সমাধান করো।'}];
+  if(image)parts.push({inline_data:{mime_type:'image/jpeg',data:image}});
+  $('solveBtn').disabled=true;$('solveBtn').textContent='⏳ সমাধান হচ্ছে...';
+  try{
+    const a=await gemini(SOLVE,[{role:'user',parts}]);
+    const q=text||'📷 ছবির অংক';
+    save('math_guru_history',JSON.stringify([{q,a},...getHistory()].slice(0,20)));
+    showSolution(q,a);renderHistory();
+  }catch(e){alert('সমস্যা হয়েছে: '+e.message)}
+  $('solveBtn').disabled=false;$('solveBtn').textContent='✨ সমাধান করুন';
+}
+
+async function ask(text){
+  if($('askBtn').disabled)return;
+  add($('msgs'),'msg me',text);
+  const wait=add($('msgs'),'msg','ভাবছি...');
+  chat.push({role:'user',parts:[{text}]});$('askBtn').disabled=true;
+  try{
+    const a=await gemini(`${HELP}\nপ্রশ্ন: ${question}\n${solution}`,chat);
+    chat.push({role:'model',parts:[{text:a}]});
+    wait.remove();add($('msgs'),'msg',a);
+  }catch(e){chat.pop();wait.textContent='সমস্যা হয়েছে: '+e.message}
+  $('askBtn').disabled=false;
+}
+function askLine(){const t=$('ask').value.trim();if(t){$('ask').value='';ask(t)}}
+function askAll(){ask('পুরো অংকটা শুরু থেকে শেষ পর্যন্ত বিস্তারিত বুঝিয়ে দিন।')}
+
+function pick(e){
+  const file=e.target.files[0];if(!file)return;
   const img=new Image();
   img.onload=()=>{
     const s=Math.min(1,1600/Math.max(img.width,img.height));
     const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const url=c.toDataURL('image/jpeg',0.85);
-    image=url.split(',')[1];$('preview').src=url;$('preview').hidden=false;
+    const url=c.toDataURL('image/jpeg',.85);
+    image=url.split(',')[1];$('preview').src=url;$('preview').hidden=$('rm').hidden=false;
     URL.revokeObjectURL(img.src);
   };
-  img.src=URL.createObjectURL(file);f.value='';
+  img.src=URL.createObjectURL(file);e.target.value='';
+}
+function clearImage(){image=null;$('preview').hidden=$('rm').hidden=true}
+
+function renderHistory(){
+  $('history').textContent='';
+  const h=getHistory();
+  if(!h.length)add($('history'),'note','এখনো কোনো ইতিহাস নেই।');
+  h.forEach(x=>add($('history'),'item',x.q).onclick=()=>showSolution(x.q,x.a));
+}
+function clearHistory(){if(confirm('সব ইতিহাস মুছবেন?')){localStorage.removeItem('math_guru_history');renderHistory()}}
+function theme(){save('math_guru_theme',document.body.classList.toggle('dark')?'dark':'light')}
+
+['+','-','×','÷','=','²','³','√(','π','%','(',')'].forEach(s=>{
+  const b=document.createElement('button');b.textContent=s;
+  b.onclick=()=>{const t=$('q');t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.focus()};
+  $('symbols').appendChild(b);
 });
+$('cam').onchange=$('gal').onchange=pick;
+$('key').value=localStorage.getItem('math_guru_api_key')||'';
+if(localStorage.getItem('math_guru_theme')==='dark')document.body.classList.add('dark');
+renderHistory();
 
-async function gemini(system,contents,json){
-  const key=load('key','');
-  if(!key){show('settings');throw new Error('আগে সেটিংসে API key দিন')}
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${load('model','gemini-flash-latest')}:generateContent`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-goog-api-key':key},
-    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:json?{responseMimeType:'application/json'}:{}})
-  });
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error?.message||r.status);
-  return d.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
-}
-
-const SOLVE=`তুমি বাংলাদেশের গণিত শিক্ষক। গাইড বইয়ের মতো বাংলায় বিস্তারিত সমাধান দাও, কোনো ধাপ বাদ দেবে না, প্রতিটি ধাপের কারণ লিখবে। গণিত $...$ এর মধ্যে LaTeX এ লিখবে। ছবি অস্পষ্ট হলে আন্দাজ করবে না, steps খালি রেখে answer এ আবার ছবি চাইবে। শুধু এই JSON দাও: {"question":"প্রশ্নটি যেভাবে পড়েছ","given":"দেওয়া আছে ও বের করতে হবে","steps":[{"title":"","body":""}],"answer":""}`;
-
-$('solve').onclick=async()=>{
-  const text=$('q').value.trim();
-  if(!text&&!image){$('status').textContent='ছবি দিন অথবা অংক লিখুন';return}
-  $('solve').disabled=true;$('status').textContent='সমাধান করা হচ্ছে...';
-  try{
-    const parts=[{text:text||'ছবির অংকটি সমাধান করো'}];
-    if(image)parts.push({inline_data:{mime_type:'image/jpeg',data:image}});
-    const s=JSON.parse(await gemini(SOLVE,[{role:'user',parts}],true));
-    store('history',[s,...load('history',[])].slice(0,50));
-    image=null;$('preview').hidden=true;$('q').value='';$('status').textContent='';
-    open_(s);
-  }catch(e){$('status').textContent='সমস্যা হয়েছে: '+e.message}
-  $('solve').disabled=false;
-};
-
-function open_(s){
-  current=s;const o=$('out');o.innerHTML='';o.style.display='grid';o.style.gap='12px';
-  add(o,'card','প্রশ্ন: '+s.question);
-  add(o,'card',s.given);
-  (s.steps||[]).forEach((st,i)=>{
-    const c=add(o,'card',`ধাপ ${(i+1).toLocaleString('bn-BD')}: ${st.title}\n${st.body}\n`);
-    const b=document.createElement('button');b.className='small';b.textContent='বুঝিনি';
-    b.onclick=()=>{chat=[];$('msgs').innerHTML='';show('chat');ask(`ধাপ ${i+1} (${st.title}) বুঝিনি। সহজ করে বুঝিয়ে দিন।`)};
-    c.appendChild(b);
-  });
-  add(o,'card ans','উত্তর: '+s.answer);
-  show('solution');
-}
-
-async function ask(text){
-  $('msgs').style.display='grid';$('msgs').style.gap='10px';
-  add($('msgs'),'card me',text);
-  chat.push({role:'user',parts:[{text}]});
-  const wait=add($('msgs'),'card','ভাবছি...');$('send').disabled=true;
-  try{
-    const a=await gemini('তুমি ধৈর্যশীল গণিত শিক্ষক। বাংলায় সহজ করে বোঝাও, গণিত $...$ এ লেখো, markdown ব্যবহার করবে না। আগের সমাধানে ভুল থাকলে স্বীকার করে ঠিক করে দাও। সমাধান: '+JSON.stringify(current),chat);
-    chat.push({role:'model',parts:[{text:a}]});
-    wait.remove();add($('msgs'),'card',a);
-  }catch(e){chat.pop();wait.textContent='সমস্যা হয়েছে: '+e.message}
-  $('send').disabled=false;
-}
-$('send').onclick=()=>{const t=$('ask').value.trim();if(t&&current){$('ask').value='';ask(t)}};
-
-function drawHistory(){
-  const l=$('list');l.innerHTML='';l.style.display='grid';l.style.gap='10px';
-  const h=load('history',[]);
-  if(!h.length)add(l,'card','এখনো কোনো সমাধান নেই। হোম থেকে একটা অংক দিন।');
-  h.forEach(s=>{const c=add(l,'card',s.question);c.onclick=()=>open_(s)});
-}
-
-$('key').value=load('key','');
-$('model').value=load('model','gemini-flash-latest');
-$('save').onclick=()=>{store('key',$('key').value.trim());store('model',$('model').value.trim()||'gemini-flash-latest');show('home')};
-route();
+// হোম বোতাম ও ব্যাক বাটন
+const homeCards=[...document.querySelectorAll('.wrap>.card')].filter(c=>c.id!=='result'&&c.id!=='helper');
+const back=document.createElement('button');
+back.textContent='← হোম';back.style.marginBottom='10px';back.hidden=true;
+$('result').before(back);
+function goHome(){$('result').hidden=$('helper').hidden=back.hidden=true;homeCards.forEach(c=>c.hidden=false);scrollTo(0,0)}
+back.onclick=goHome;
+const openSolution=showSolution;
+showSolution=(q,a)=>{homeCards.forEach(c=>c.hidden=true);back.hidden=false;openSolution(q,a);scrollTo(0,0)};
+window.Capacitor?.Plugins?.App?.addListener('backButton',()=>back.hidden?window.Capacitor.Plugins.App.exitApp():goHome());
 </script>
 </body>
 </html>
