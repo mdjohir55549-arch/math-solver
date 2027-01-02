@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "katex": "0.16.11"
   },
