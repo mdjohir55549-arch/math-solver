@@ -34,77 +34,73 @@ img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}
 .note{font-size:.8rem;color:var(--muted);margin-top:6px}
 .item{padding:10px 0;border-bottom:1px solid var(--border);color:var(--primary);font-weight:600}
 .book{display:block;text-align:center;margin-top:10px;color:var(--primary);font-weight:600}
-[hidden]{display:none}
+[hidden]{display:none!important}
 #pageView{width:100%;margin-top:10px;border-radius:10px}
+body{padding:0}.wrap{padding:0}
+.home{position:relative}.home>img{width:100%;max-width:none;max-height:none;margin:0;border-radius:0;display:block}
+.hot{position:absolute;opacity:0;padding:0;border:0}
+#clsName{position:absolute;left:22.5%;top:44.3%;width:24.5%;height:5%;display:flex;align-items:center;justify-content:center;background:#dcebff;color:#14286e;font-weight:800;font-size:3.6vw;pointer-events:none}
+.credit{background:linear-gradient(#14286e,#2446b0);color:#fff;text-align:center;padding:10px;font-size:.85rem;line-height:1.7}
+.credit b{color:#ffe234;font-size:1.1rem}.credit a{color:#fff}
+.sheet{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:14px;z-index:5}
+#solved{padding:14px}
+#busy{position:fixed;inset:0;z-index:9;background:#14286ecc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+#cropBox{position:relative;touch-action:none;user-select:none}#cropBox img{width:100%;max-height:none;margin:0;display:block;pointer-events:none}
+#sel{position:absolute;border:3px dashed #ff6b00;box-shadow:0 0 0 999px #0006}
+#sel i{position:absolute;width:24px;height:24px;border-radius:50%;background:#ff6b00}
+#crop{overflow:hidden auto}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>🧮 গণিত গুরু</h1><button onclick="theme()">🌙 মোড</button></header>
-
-<div class="card">
-  <span class="label">🎓 শ্রেণি</span>
-  <select id="cls"><option value="">যেকোনো শ্রেণি</option></select>
-  <a class="book" href="https://nctb.gov.bd/" target="_blank">📚 বোর্ড বই (NCTB)</a>
+<div id="home">
+<div class="home"><img src="home.jpg" alt="গণিত গুরু">
+<span id="clsName" hidden></span>
+<button class="hot" style="left:2%;top:2.5%;width:10%;height:6.5%" onclick="openSheet('menu')" aria-label="মেনু"></button>
+<button class="hot" style="left:76%;top:2.5%;width:22%;height:6.5%" onclick="theme()" aria-label="মোড"></button>
+<select class="hot" id="cls" aria-label="শ্রেণি" style="left:3%;top:41.3%;width:46%;height:11%"><option value="">যেকোনো শ্রেণি</option></select>
+<a class="hot" style="left:51%;top:41.3%;width:46%;height:11%" href="https://nctb.gov.bd/" target="_blank" aria-label="বোর্ড বই"></a>
+<button class="hot" style="left:3%;top:53.8%;width:46%;height:11%" onclick="openSheet('keyP')" aria-label="API Key"></button>
+<button class="hot" style="left:51%;top:53.8%;width:46%;height:11%" onclick="openSheet('pdfP')" aria-label="PDF বই"></button>
+<button class="hot" style="left:3%;top:66.6%;width:46%;height:10.5%" onclick="openSheet('writeP')" aria-label="অংক লিখুন"></button>
+<button class="hot" style="left:51%;top:66.6%;width:46%;height:10.5%" onclick="openSheet('histP')" aria-label="আগের সমাধান"></button>
+<button class="hot" style="left:5%;top:78.6%;width:45%;height:7.8%" onclick="$('cam').click()" aria-label="ছবি তুলুন"></button>
+<button class="hot" style="left:50%;top:78.6%;width:45%;height:7.8%" onclick="$('gal').click()" aria-label="গ্যালারি"></button>
+<button class="hot" style="left:13%;top:88.4%;width:74%;height:8.8%" onclick="solve()" aria-label="সমাধান করুন"></button>
 </div>
-
-<div class="card">
-  <span class="label">🔑 Gemini API Key</span>
-  <input type="password" id="key" placeholder="আপনার API Key দিন" onchange="save('math_guru_api_key',this.value.trim())">
+<div class="credit"><b>Created By Johir</b><br>📞 <a href="tel:01703283838">01703283838</a> · <a href="https://facebook.com/johirulislam.co" target="_blank">facebook.com/johirulislam.co</a></div>
 </div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>
+<div class="sheet" id="menu" hidden><button onclick="closeTop()">← ফিরে যান</button>
+<div class="card" style="margin-top:10px"><span class="label">ℹ️ আমাদের সম্পর্কে</span>
+<p>গণিত গুরু: ছবি বা লেখা থেকে ধাপে ধাপে অংকের সমাধান।</p><div class="credit"><b>Created By Johir</b><br>📞 <a href="tel:01703283838">01703283838</a> · <a href="https://facebook.com/johirulislam.co" target="_blank">facebook.com/johirulislam.co</a></div>
 
-<div class="card">
-  <span class="label">✏️ অংক লিখুন অথবা ছবি তুলুন</span>
-  <textarea id="q" placeholder="অংকটি লিখুন"></textarea>
-  <div class="row" id="symbols"></div>
-  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-  <input type="file" id="gal" accept="image/*" hidden>
-  <div class="row two">
-    <button onclick="$('cam').click()">📷 ছবি তুলুন</button>
-    <button onclick="$('gal').click()">🖼️ গ্যালারি</button>
-  </div>
-  <img id="preview" alt="অংকের ছবি" hidden>
-  <button id="rm" onclick="clearImage()" hidden>✕ ছবি বাদ দিন</button>
-  <button class="main" id="solveBtn" onclick="solve()">✨ সমাধান করুন</button>
+</div></div>
+<div class="sheet" id="keyP" hidden><button onclick="closeTop()">← ফিরে যান</button>
+<div class="card" style="margin-top:10px"><span class="label">🔑 Gemini API Key</span>
+<input type="password" id="key" placeholder="আপনার API Key দিন"><button class="main" onclick="save('math_guru_api_key',$('key').value.trim());closeTop()">সংরক্ষণ করুন</button>
+</div></div>
+<div class="sheet" id="writeP" hidden><button onclick="closeTop()">← ফিরে যান</button>
+<div class="card" style="margin-top:10px"><span class="label">✏️ অংক লিখুন</span>
+<textarea id="q" placeholder="অংকটি লিখুন"></textarea><div class="row" id="symbols"></div><img id="preview" alt="অংকের ছবি" hidden><button id="rm" onclick="clearImage()" hidden>✕ ছবি বাদ দিন</button><button class="main" onclick="solve()">✨ সমাধান করুন</button>
+</div></div>
+<div class="sheet" id="pdfP" hidden><button onclick="closeTop()">← ফিরে যান</button>
+<div class="card" style="margin-top:10px"><span class="label">📖 PDF বই</span>
+<input type="file" id="pdf" accept="application/pdf"><div id="reader" hidden><div class="row two"><button onclick="showPage(pageNo-1)">◀ আগে</button><input type="number" id="pageNo" style="width:90px" onchange="showPage(+this.value)"><button onclick="showPage(pageNo+1)">পরে ▶</button></div><div class="note" id="pageInfo"></div><canvas id="pageView"></canvas><input id="which" placeholder="কোন অংক? যেমন: ৫ নম্বর"><button class="main" onclick="solveBook()">✨ এই পাতার অংক সমাধান করুন</button></div>
+</div></div>
+<div class="sheet" id="histP" hidden><button onclick="closeTop()">← ফিরে যান</button>
+<div class="card" style="margin-top:10px"><span class="label">📜 আগের সমাধান</span>
+<div id="history"></div><div class="row"><button onclick="clearHistory()">ইতিহাস মুছুন</button></div>
+</div></div>
+<div class="sheet" id="crop" hidden><p class="label">✂️ কোণা টেনে অংকটুকু বেছে নিন</p>
+<div id="cropBox"><img id="cropImg" alt="ছবি"><div id="sel"><i style="left:-12px;top:-12px"></i><i style="right:-12px;top:-12px"></i><i style="left:-12px;bottom:-12px"></i><i style="right:-12px;bottom:-12px"></i></div></div>
+<button class="main" onclick="useCrop(false)">✔ এই অংশটুকু নিন</button><button class="main" onclick="useCrop(true)">পুরো ছবি রাখুন</button></div>
+<div id="solved" hidden><button onclick="closeTop()">← হোম</button>
+<div class="card" style="margin-top:10px"><span class="label">✅ সমাধান</span><div id="out"></div><div class="note">কোনো লাইনে চাপ দিলে সেটা নিচের ঘরে বসবে।</div>
+<div class="row two"><button id="checkBtn" onclick="verify()">✔ আবার যাচাই</button><button onclick="share()">📤 শেয়ার</button></div><div id="check"></div></div>
+<div class="card"><span class="label">🤖 অ্যাসিস্ট্যান্ট</span><div id="msgs"></div><textarea id="ask" placeholder="যে লাইন বোঝেননি সেটা এখানে দিন"></textarea><button class="main" id="askBtn" onclick="askLine()">বুঝিয়ে দিন</button><button class="main" onclick="askAll()">পুরো অংকটা বুঝিয়ে দিন</button></div></div>
+<div id="busy" hidden>⏳ সমাধান হচ্ছে...</div>
 </div>
-
-<div class="card">
-  <span class="label">📖 বই থেকে সমাধান (PDF)</span>
-  <input type="file" id="pdf" accept="application/pdf">
-  <div id="reader" hidden>
-    <div class="row two">
-      <button onclick="showPage(pageNo-1)">◀ আগে</button>
-      <input type="number" id="pageNo" min="1" style="width:90px" onchange="showPage(+this.value)">
-      <button onclick="showPage(pageNo+1)">পরে ▶</button>
-    </div>
-    <div class="note" id="pageInfo"></div>
-    <canvas id="pageView"></canvas>
-    <input id="which" placeholder="কোন অংক? যেমন: ৫ নম্বর" style="margin-top:8px">
-    <button class="main" id="bookBtn" onclick="solveBook()">✨ এই পাতার অংক সমাধান করুন</button>
-  </div>
-</div>
-
-<div class="card" id="result" hidden>
-  <span class="label">✅ সমাধান</span>
-  <div id="out"></div>
-  <div class="note" id="tip">কোনো লাইনে চাপ দিলে সেটা কপি হবে এবং নিচের ঘরে বসবে।</div>
-</div>
-
-<div class="card" id="helper" hidden>
-  <span class="label">🤖 অ্যাসিস্ট্যান্ট</span>
-  <div id="msgs"></div>
-  <textarea id="ask" placeholder="যে লাইন বোঝেননি সেটা এখানে দিন"></textarea>
-  <button class="main" id="askBtn" onclick="askLine()">বুঝিয়ে দিন</button>
-  <button class="main" onclick="askAll()">পুরো অংকটা বুঝিয়ে দিন</button>
-</div>
-
-<div class="card">
-  <span class="label">📜 আগের সমাধান</span>
-  <div id="history"></div>
-  <div class="row"><button onclick="clearHistory()">ইতিহাস মুছুন</button></div>
-</div>
-</div>
-
 <script>
 const $=id=>document.getElementById(id);
 const MODEL='gemini-3.5-flash-lite';
@@ -165,46 +161,66 @@ function add(parent,cls,text){
   return d;
 }
 
-// হোম ও সমাধান পেজ বদলানো
-function page(solved){
-  document.querySelectorAll('.wrap>.card').forEach(c=>{
-    c.hidden=(c.id==='result'||c.id==='helper')?!solved:solved;
-  });
-  $('back').hidden=!solved;
-  scrollTo(0,0);
+// পেজ বদলানো
+const sheets=['menu','keyP','writeP','pdfP','histP','crop'];
+function openSheet(id){sheets.forEach(s=>$(s).hidden=s!==id)}
+function page(solved){openSheet();$('home').hidden=solved;$('solved').hidden=!solved;scrollTo(0,0)}
+function closeTop(){
+  if(sheets.some(s=>!$(s).hidden)){openSheet();return true}
+  if(!$('solved').hidden){page(false);return true}
+  return false;
 }
 
-function showSolution(q,a){
-  question=q;solution=a;chat=[];
-  $('out').textContent='';$('msgs').textContent='';$('ask').value='';
+let lastParts=null,busy=false;
+function showSolution(q,a,parts=null){
+  question=q;solution=a;chat=[];lastParts=parts;
+  ['out','msgs','check'].forEach(i=>$(i).textContent='');$('ask').value='';
   page(true);
   a.split('\n').filter(l=>l.trim()).forEach(l=>{
-    add($('out'),'line',l).onclick=()=>{
-      $('ask').value=l;
-      navigator.clipboard?.writeText(l).catch(()=>{});
-      $('helper').scrollIntoView({behavior:'smooth'});
-    };
+    add($('out'),'line',l).onclick=()=>{$('ask').value=l;navigator.clipboard?.writeText(l).catch(()=>{});$('ask').scrollIntoView({behavior:'smooth',block:'center'})};
   });
 }
-
-async function run(parts,q,btn){
-  const label=btn.textContent;
-  btn.disabled=true;btn.textContent='⏳ সমাধান হচ্ছে...';
+async function run(parts,q){
+  if(busy)return;busy=true;$('busy').hidden=false;
   try{
     const a=await gemini(SOLVE,[{role:'user',parts}]);
     save('math_guru_history',JSON.stringify([{q,a},...getHistory()].slice(0,20)));
-    renderHistory();showSolution(q,a);
+    renderHistory();showSolution(q,a,parts);
   }catch(e){alert('সমস্যা হয়েছে: '+e.message)}
-  btn.disabled=false;btn.textContent=label;
+  busy=false;$('busy').hidden=true;
 }
 const imagePart=data=>({inline_data:{mime_type:'image/jpeg',data}});
-
 function solve(){
   const text=$('q').value.trim();
-  if(!text&&!image)return alert('অংক লিখুন অথবা ছবি দিন।');
+  if(!text&&!image)return openSheet('writeP');
   const parts=[{text:text||'ছবির অংকটি সমাধান করো।'}];
   if(image)parts.push(imagePart(image));
-  run(parts,text||'📷 ছবির অংক',$('solveBtn'));
+  run(parts,text||'📷 ছবির অংক');
+}
+
+// আবার যাচাই
+async function verify(){
+  const sol=solution,btn=$('checkBtn');
+  btn.disabled=true;$('check').textContent='';
+  const wait=add($('check'),'msg','যাচাই করা হচ্ছে...');
+  try{
+    const parts=[...(lastParts||[{text:question}]),{text:'যাচাই করার সমাধান:\n'+sol}];
+    const a=await gemini('তুমি গণিত পরীক্ষক। প্রশ্নটি নিজে আলাদাভাবে সমাধান করে দেওয়া সমাধানের সাথে মিলাও। ঠিক থাকলে শুধু লেখো "✅ সমাধান ঠিক আছে।"। ভুল থাকলে "❌ ভুল ছিল" লিখে ভুলটি এক লাইনে বলো, তারপর শুদ্ধ সমাধান লাইন বাই লাইন দাও। প্রশ্ন দেখতে না পেলে তা জানাও, ঠিক আছে বলবে না। গণিত $...$ এ লেখো, markdown নয়।',[{role:'user',parts}]);
+    if(sol===solution){wait.remove();add($('check'),'msg',a)}
+  }catch(e){wait.textContent='সমস্যা হয়েছে: '+e.message}
+  btn.disabled=false;
+}
+
+// শেয়ার
+const plain=t=>t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\sqrt/g,'√').replace(/\\neq/g,'≠').replace(/\\[ ,;]/g,' ').replace(/[$\\{}]/g,'');
+async function share(){
+  const text=plain(question+'\n\n'+solution)+'\n\n- গণিত গুরু';
+  const s=window.Capacitor?.Plugins?.Share;
+  try{
+    if(s)await s.share({text});
+    else if(navigator.share)await navigator.share({text});
+    else{await navigator.clipboard.writeText(text);alert('সমাধান কপি হয়েছে।')}
+  }catch(e){}
 }
 
 // PDF বই
@@ -234,7 +250,7 @@ function solveBook(){
   const w=$('which').value.trim();
   const ask=w?'এই পাতার শুধু এই অংকটি সমাধান করো: '+w:'এই পাতার অনুশীলনের অংকগুলো সমাধান করো।';
   const data=$('pageView').toDataURL('image/jpeg',.85).split(',')[1];
-  run([{text:ask},imagePart(data)],'📖 পাতা '+pageNo+' '+w,$('bookBtn'));
+  run([{text:ask},imagePart(data)],'📖 পাতা '+pageNo+' '+w);
 }
 
 async function ask(text){
@@ -252,18 +268,37 @@ async function ask(text){
 function askLine(){const t=$('ask').value.trim();if(t){$('ask').value='';ask(t)}}
 function askAll(){ask('পুরো অংকটা শুরু থেকে শেষ পর্যন্ত বিস্তারিত বুঝিয়ে দিন।')}
 
+// ছবি তোলা ও কাটা
+let photo=null,r={x1:.05,y1:.05,x2:.95,y2:.95},corner=null;
 function pick(e){
   const file=e.target.files[0];if(!file)return;
   const img=new Image();
-  img.onload=()=>{
-    const s=Math.min(1,1600/Math.max(img.width,img.height));
-    const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const url=c.toDataURL('image/jpeg',.85);
-    image=url.split(',')[1];$('preview').src=url;$('preview').hidden=$('rm').hidden=false;
-    URL.revokeObjectURL(img.src);
-  };
+  img.onload=()=>{photo=img;$('cropImg').src=img.src;r={x1:.05,y1:.05,x2:.95,y2:.95};drawSel();openSheet('crop')};
   img.src=URL.createObjectURL(file);e.target.value='';
+}
+function drawSel(){Object.assign($('sel').style,{left:r.x1*100+'%',top:r.y1*100+'%',width:(r.x2-r.x1)*100+'%',height:(r.y2-r.y1)*100+'%'})}
+function point(e){const b=$('cropBox').getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))]}
+function drag(e){
+  if(!corner)return;
+  const[x,y]=point(e);
+  if(corner.left)r.x1=Math.min(x,r.x2-.08);else r.x2=Math.max(x,r.x1+.08);
+  if(corner.top)r.y1=Math.min(y,r.y2-.05);else r.y2=Math.max(y,r.y1+.05);
+  drawSel();
+}
+$('cropBox').onpointerdown=e=>{
+  const[x,y]=point(e);corner={left:x<(r.x1+r.x2)/2,top:y<(r.y1+r.y2)/2};
+  $('cropBox').setPointerCapture(e.pointerId);drag(e);
+};
+$('cropBox').onpointermove=drag;
+$('cropBox').onpointerup=$('cropBox').onpointercancel=()=>corner=null;
+function useCrop(full){
+  const a=full?{x1:0,y1:0,x2:1,y2:1}:r;
+  const w=(a.x2-a.x1)*photo.width,h=(a.y2-a.y1)*photo.height,s=Math.min(1,1600/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=w*s;c.height=h*s;
+  c.getContext('2d').drawImage(photo,a.x1*photo.width,a.y1*photo.height,w,h,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.85);
+  image=url.split(',')[1];$('preview').src=url;$('preview').hidden=$('rm').hidden=false;
+  openSheet('writeP');
 }
 function clearImage(){image=null;$('preview').hidden=$('rm').hidden=true}
 
@@ -285,14 +320,12 @@ function theme(){save('math_guru_theme',document.body.classList.toggle('dark')?'
 // শ্রেণির তালিকা
 ['১ম','২য়','৩য়','৪র্থ','৫ম','৬ষ্ঠ','৭ম','৮ম','৯ম-১০ম','১১শ-১২শ'].forEach(c=>$('cls').add(new Option(c+' শ্রেণি',c)));
 $('cls').value=localStorage.getItem('math_guru_class')||'';
-$('cls').onchange=()=>save('math_guru_class',$('cls').value);
+function showClass(){const v=$('cls').value;$('clsName').hidden=!v;$('clsName').textContent=v+' শ্রেণি'}
+$('cls').onchange=()=>{save('math_guru_class',$('cls').value);showClass()};
+showClass();
 
-// হোম বোতাম ও ব্যাক বাটন
-const back=document.createElement('button');
-back.id='back';back.textContent='← হোম';back.style.marginBottom='10px';back.hidden=true;
-back.onclick=()=>page(false);
-$('result').before(back);
-window.Capacitor?.Plugins?.App?.addListener('backButton',()=>back.hidden?window.Capacitor.Plugins.App.exitApp():page(false));
+// ফোনের ব্যাক বাটন
+window.Capacitor?.Plugins?.App?.addListener('backButton',()=>{if(!closeTop())window.Capacitor.Plugins.App.exitApp()});
 
 $('cam').onchange=$('gal').onchange=pick;
 $('key').value=localStorage.getItem('math_guru_api_key')||'';
